@@ -5,10 +5,22 @@ Toolchain: Node ≥ 22.12 (runs TypeScript directly; `tsc` is only used to type-
 ```bash
 pnpm install                 # no dependency install scripts run (see .npmrc)
 bash scripts/db.sh up        # Postgres 16 on 127.0.0.1:55432 (databases: agentflow, agentflow_test)
+cp .env.example .env         # configure required API and testnet values before starting
+pnpm dev                     # start the API and web app together
 ```
+
+`pnpm dev` starts the API on port 8787 and the Vite web app on port 5173. It
+prefixes service logs with workspace names (`apps/api dev:` and
+`apps/web dev:`), waits for the API health check (including its database
+connection) before reporting readiness, and restarts a service if its dev
+command exits unsuccessfully. Press Ctrl-C to stop both services.
+Start Postgres separately with `bash scripts/db.sh up`; `pnpm dev` does not manage the database.
+The API reads `.env` from the repository root. Start from `.env.example` and
+provide valid required API and testnet configuration values.
 
 | Command | What it does |
 |---|---|
+| `pnpm dev` | start the API and Vite web app with readiness checks and coordinated shutdown |
 | `pnpm lint` | Biome lint + format check |
 | `pnpm typecheck` | `tsc` in every package |
 | `pnpm test` | Vitest in every package (API and agent tests need the DB) |
